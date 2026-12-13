@@ -4,7 +4,7 @@ An analysis of how optometrists and ophthalmologists are distributed across
 Australia's 31 Primary Health Networks (PHNs), built in SQL Server using a
 bronze / silver / gold layered approach, with a Power BI dashboard.
 
-**Status:** 🚧 In progress — bronze layer complete; silver, gold and dashboard underway.
+Status: ✅ Complete: SQL (bronze/silver/gold), analysis queries and Power BI dashboard.
 
 ## Why this project
 
@@ -43,12 +43,15 @@ practitioners and the **total** Australian population.
 ## Repository structure
 
 ```
-bronze/ ddl_bronze.sql, quality_checks_bronze.sql
+bronze/     ddl_bronze.sql, quality_checks_bronze.sql
+silver/     ddl_silver.sql, quality_checks_silver.sql
+gold/       ddl_gold.sql, quality_checks_gold.sql
+analysis/   analysis_gold.sql
+dashboard/  eye_care_dashboard.pbix, dashboard.png, dashboard.pdf
 ```
 
-Silver, gold, analysis and dashboard folders will be added as the project progresses.
 
-## Data quality (bronze)
+## Data quality
 
 - All three tables contain 31 PHNs, and PHN codes match across all tables
   (full anti-join returned 0 rows; validated with a deliberate mismatch test).
@@ -62,16 +65,32 @@ Silver, gold, analysis and dashboard folders will be added as the project progre
   identical and deduplicated.
 - Deduplicated total population is **26,643,901**, matching the ABS estimated
   resident population for June 2023 (~26.6 million).
+- Gold table: 31 rows, 31 distinct PHN codes, no NULLs after joins; totals reconcile
+  (6,267 optometrists, 1,004 ophthalmologists, 26,643,901 people).
+- Manual spot check: PHN203 = 365 optometrists ÷ 1,649,721 people × 100,000 = 22.1 per 100k ✓
+- Western Queensland has no ophthalmologist, so its referral ratio is left NULL
+  (not ranked) and flagged with `no_ophthal`.
+- Group rates are calculated sum-then-divide (in SQL and as Power BI DAX measures),
+  never by averaging PHN rates
 
-Full details: `bronze/quality_checks_bronze.sql`
+Full details: `quality_checks_*.sql files in each layer folder`
 
 ## Key findings
+- **Referral pressure:** Darling Downs and West Moreton has the most optometrists per
+  ophthalmologist (17.4). 7 of the 10 highest-pressure PHNs are regional.
+- **Lowest access:** Western Queensland has no ophthalmologist (6 optometrists).
+  9 of the 10 PHNs with the lowest ophthalmologist access also rank in the top 10 for
+  referral pressure.
+- **Age adjustment widens the gap:** regional areas have 41% of Australians aged 65+
+  but only 22% of ophthalmologists. Ophthalmologists per 100k people: metro 4.5 vs
+  regional 2.4 (about 1.9×); per 100k aged 65+: 29.5 vs 11.5 (about 2.6×).
 
-_To be completed once the gold layer and analysis are finished._
+## Dashboard
+![Eye care workforce dashboard](dashboard/dashboard.png)
 
-- Referral pressure (optometrists per ophthalmologist) by region: TBC
-- Lowest ophthalmologist access per 100,000 aged 65+: TBC
-- Regions that rank worse after age adjustment: TBC
+One-page Power BI report with a state filter. Rates are DAX measures (sum then divide),
+so they stay correct when filtered, and they match the SQL results.
+
 
 ## Limitations
 
@@ -88,7 +107,7 @@ _To be completed once the gold layer and analysis are finished._
 
 ## Tools
 
-SQL Server (SSMS) · Power BI · GitHub
+SQL Server (SSMS) · T-SQL · Power BI (DAX) · GitHub
 
 ## Author
 
