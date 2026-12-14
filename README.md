@@ -45,8 +45,7 @@ practitioners and the **total** Australian population.
 ```
 bronze/     ddl_bronze.sql, quality_checks_bronze.sql
 silver/     ddl_silver.sql, quality_checks_silver.sql
-gold/       ddl_gold.sql, quality_checks_gold.sql
-analysis/   analysis_gold.sql
+gold/       ddl_gold.sql, quality_checks_gold.sql, analysis_gold.sql
 dashboard/  eye_care_dashboard.pbix, dashboard.png, dashboard.pdf
 ```
 
